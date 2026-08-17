@@ -15,6 +15,9 @@ namespace ApplesGame
 
 		// Dynamic array of apples
 		Apple* apples = nullptr;
+		// Maximum number of allocated apples
+		int appleCapacity = 20;
+		// Number of apples currently on the field
 		int numApples = 20;
 
 		Rock rocks[NUM_ROCKS];
@@ -25,6 +28,7 @@ namespace ApplesGame
 		// Global game data
 		int numEatenApples = 0;
 		bool isGameFinished = false;
+		bool isGameWon = false;
 		float timeSinceGameFinish = 0.f;
 		sf::RectangleShape background;
 

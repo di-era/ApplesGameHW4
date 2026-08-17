@@ -21,6 +21,7 @@ namespace ApplesGame
 
 		game.numEatenApples = 0;
 		game.isGameFinished = false;
+		game.isGameWon = false;
 		game.timeSinceGameFinish = 0.f;
 
 		game.background.setFillColor(sf::Color::Black);
@@ -30,22 +31,19 @@ namespace ApplesGame
 	{
 		game.gameMode = gameMode;
 
-		// Determine number of apples
 		if (game.gameMode & MODE_50_APPLES)
 		{
-			game.numApples = APPLES_50;
+			game.appleCapacity = APPLES_50;
 		}
 		else
 		{
-			game.numApples = APPLES_20;
+			game.appleCapacity = APPLES_20;
 		}
 
-		// Remove old apple array
 		delete[] game.apples;
 		game.apples = nullptr;
-
-		// Allocate new apple array
-		game.apples = new Apple[game.numApples];
+		game.apples = new Apple[game.appleCapacity];
+		game.numApples = game.appleCapacity;
 
 		RestartGame(game);
 	}
@@ -150,17 +148,43 @@ namespace ApplesGame
 			// Find player collisions with apples
 			for (int i = 0; i < game.numApples; ++i)
 			{
-				if (IsCirclesCollide(game.player.position, PLAYER_SIZE / 2.f,
-					game.apples[i].position, APPLE_SIZE / 2.f))
+				if (IsCirclesCollide(
+					game.player.position,
+					PLAYER_SIZE / 2.f,
+					game.apples[i].position,
+					APPLE_SIZE / 2.f))
 				{
 					game.appleEatSound.play();
-					game.apples[i].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
 					++game.numEatenApples;
 
-					// Accelerate player only if the mode is enabled
 					if (game.gameMode & MODE_ACCELERATION)
 					{
 						game.player.speed += ACCELERATION;
+					}
+
+					if (game.gameMode & MODE_INFINITE_APPLES)
+					{
+						// In infinite mode the apple moves to a new position
+						game.apples[i].position =
+							GetRandomPositionInScreen(
+								SCREEN_WIDTH,
+								SCREEN_HEIGHT
+							);
+					}
+					else
+					{
+						// In finite mode the apple must disappear
+						game.apples[i] = game.apples[game.numApples - 1];
+						--game.numApples;
+
+						// All apples were eaten
+						if (game.numApples == 0)
+						{
+							game.isGameFinished = true;
+							game.isGameWon = true;
+							game.timeSinceGameFinish = 0.f;
+						}
+						break;
 					}
 				}
 			}
@@ -173,6 +197,7 @@ namespace ApplesGame
 				{
 					game.deathSound.play();
 					game.isGameFinished = true;
+					game.isGameWon = false;
 					game.timeSinceGameFinish = 0.f;
 				}
 			}
@@ -213,6 +238,15 @@ namespace ApplesGame
 		window.draw(game.uiText);
 		if (game.isGameFinished)
 		{
+			if (game.isGameWon)
+			{
+				game.gameOverText.setString("  YOU WIN");
+			}
+			else
+			{
+				game.gameOverText.setString("GAME OVER");
+			}
+
 			window.draw(game.gameOverText);
 		}
 	}
