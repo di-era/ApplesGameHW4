@@ -1,0 +1,59 @@
+#pragma once
+#include "SFML/Graphics.hpp"
+#include "SFML/Audio.hpp"
+#include "Constants.h"
+#include "Math.h"
+#include "Player.h"
+#include "Apple.h"
+#include "Rock.h"
+
+namespace ApplesGame
+{
+	struct Game
+	{
+		Player player;
+
+		// Dynamic array of apples
+		Apple* apples = nullptr; // new
+		int numApples = 20; // new
+
+		Rock rocks[NUM_ROCKS];
+
+		// Game mode
+		int gameMode = MODE_FINITE_APPLES | MODE_ACCELERATION;
+
+		// Global game data
+		int numEatenApples = 0;
+		bool isGameFinished = false;
+		float timeSinceGameFinish = 0.f;
+		sf::RectangleShape background;
+
+		// Texture
+		sf::Texture playerTexture;
+		sf::Texture applesTexture;
+		sf::Texture rocksTexture;
+
+		// Sound
+		sf::SoundBuffer appleEatBuffer;
+		sf::SoundBuffer deathBuffer;
+		sf::Sound appleEatSound;
+		sf::Sound deathSound;
+
+		// Text
+		sf::Font font;
+		sf::Text uiText;
+		sf::Text gameOverText;
+		sf::FloatRect boundsGameOverText;
+
+	};
+
+	void RestartGame(Game& game);
+	void StartNewGame(Game& game, float gameMode);
+
+	void InitGame(Game& game);
+	void UpdateGame(Game& game, float deltaTime);
+	void DrawGame(Game& game, sf::RenderWindow& window);
+	void DeinializeGame(Game& game);
+}
+
+
