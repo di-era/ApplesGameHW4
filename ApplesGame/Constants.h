@@ -11,8 +11,8 @@ namespace ApplesGame
 	const float PLAYER_SIZE = 20.f;
 	const float ACCELERATION = 20.f; // Pixels per second
 
-	const int APPLES_20 = 20; // new
-	const int APPLES_50 = 50; // new
+	const int APPLES_20 = 20;
+	const int APPLES_50 = 50;
 
 	const float APPLE_SIZE = 20.f;
 	const float PAUSE_LENGTH = 3.f;
@@ -21,9 +21,9 @@ namespace ApplesGame
 	const float ROCK_SIZE = 15.f;
 
 	// Game mode bit masks
-	const int MODE_FINITE_APPLES = 1 << 0; // new
-	const int MODE_INFINITE_APPLES = 1 << 1; // new
-	const int MODE_50_APPLES = 1 << 2; // new
-	const int MODE_ACCELERATION = 1 << 3; // new
+	const int MODE_FINITE_APPLES = 1 << 0;
+	const int MODE_INFINITE_APPLES = 1 << 1;
+	const int MODE_50_APPLES = 1 << 2;
+	const int MODE_ACCELERATION = 1 << 3;
 }
 

@@ -14,8 +14,8 @@ namespace ApplesGame
 		Player player;
 
 		// Dynamic array of apples
-		Apple* apples = nullptr; // new
-		int numApples = 20; // new
+		Apple* apples = nullptr;
+		int numApples = 20;
 
 		Rock rocks[NUM_ROCKS];
 
