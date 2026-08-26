@@ -64,7 +64,10 @@ namespace ApplesGame
 	void StartNewGame(Game& game, int gameMode);
 
 	void InitGame(Game& game);
+	void InitLeaderboard(Game& game);
+	void UpdateLeaderboard(Game& game);
 	void UpdateGame(Game& game, float deltaTime);
+	void FinishGame(Game& game, bool isWon);
 	void DrawGame(Game& game, sf::RenderWindow& window);
 	void DeinializeGame(Game& game);
 }
