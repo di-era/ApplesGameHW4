@@ -3,6 +3,90 @@
 
 namespace ApplesGame
 {
+
+	void InitLeaderboard(Game& game)
+	{
+		game.recordsTable.clear();
+
+		game.recordsTable =
+		{
+			{"John", 0},
+			{"Jane", 0},
+			{"Alice", 0},
+			{"Bob", 0},
+			{"Clementine", 0},
+			{PLAYER_NAME, 0}
+		};
+
+		for (auto& record : game.recordsTable)
+		{
+			if (record.first != PLAYER_NAME)
+			{
+				record.second = 10 + rand() % 111;
+			}
+		}
+	}
+
+	void UpdateLeaderboard(Game& game)
+	{
+		// Update record Player if current result better
+		game.recordsTable[PLAYER_NAME] =
+			std::max(
+				game.recordsTable[PLAYER_NAME],
+				game.numEatenApples
+			);
+
+		// Clear old text table
+		game.recordsTableTexts.clear();
+
+		// Create sort table
+		std::multimap<int, std::string> sortedRecordsTable;
+
+		for (const auto& item : game.recordsTable)
+		{
+			sortedRecordsTable.insert(
+				std::make_pair(item.second, item.first)
+			);
+		}
+
+		// High points to lower points
+		auto it = sortedRecordsTable.rbegin();
+
+		for (int i = 0;
+			i < MAX_RECORDS_TABLE_SIZE &&
+			it != sortedRecordsTable.rend();
+			++i, ++it)
+		{
+			game.recordsTableTexts.emplace_back();
+
+			sf::Text& text = game.recordsTableTexts.back();
+
+			std::stringstream sstream;
+			sstream << i + 1 << ". "
+				<< it->second
+				<< " .......... "
+				<< it->first;
+
+			text.setString(sstream.str());
+			text.setFont(game.font);
+			text.setCharacterSize(22);
+
+			if (it->second == PLAYER_NAME)
+			{
+				text.setFillColor(sf::Color::Green);
+			}
+			else
+			{
+				text.setFillColor(sf::Color::White);
+			}
+
+			text.setPosition(
+				250.f,
+				300.f + i * 35.f
+			);
+		}
+	}
+
 	void RestartGame(Game& game)
 	{
 		InitPlayer(game.player, game);
@@ -27,7 +111,7 @@ namespace ApplesGame
 		game.background.setFillColor(sf::Color::Black);
 	}
 
-	void StartNewGame(Game& game, float gameMode)
+	void StartNewGame(Game& game, int gameMode)
 	{
 		game.gameMode = gameMode;
 
@@ -62,6 +146,16 @@ namespace ApplesGame
 		game.appleEatSound.setBuffer(game.appleEatBuffer);
 		game.deathSound.setBuffer(game.deathBuffer);
 
+		// Leaderboard
+		InitLeaderboard(game);
+
+		game.leaderboardText.setString("===== LEADERBOARD =====");
+		game.leaderboardText.setFont(game.font);
+		game.leaderboardText.setCharacterSize(24);
+		game.leaderboardText.setFillColor(sf::Color::White);
+		game.leaderboardText.setPosition(250.f, 220.f);
+
+		// Background
 		game.background.setSize(sf::Vector2f(SCREEN_WIDTH, SCREEN_HEIGHT));
 		game.background.setFillColor(sf::Color::Black);
 		game.background.setPosition(0.f, 0.f);
@@ -80,7 +174,16 @@ namespace ApplesGame
 		game.boundsGameOverText = game.gameOverText.getLocalBounds();
 		game.gameOverText.setOrigin(game.boundsGameOverText.left + game.boundsGameOverText.width / 2.f,
 			game.boundsGameOverText.top + game.boundsGameOverText.height / 2.f);
-		game.gameOverText.setPosition(SCREEN_WIDTH / 2.f, SCREEN_HEIGHT / 2.f);
+		game.gameOverText.setPosition(SCREEN_WIDTH / 2.f, 150.f);
+	}
+
+	void FinishGame(Game& game, bool isWon)
+	{
+		game.isGameFinished = true;
+		game.isGameWon = isWon;
+		game.timeSinceGameFinish = 0.f;
+
+		UpdateLeaderboard(game);
 	}
 
 	void UpdateGame(Game& game, float deltaTime)
@@ -180,9 +283,7 @@ namespace ApplesGame
 						// All apples were eaten
 						if (game.numApples == 0)
 						{
-							game.isGameFinished = true;
-							game.isGameWon = true;
-							game.timeSinceGameFinish = 0.f;
+							FinishGame(game, true);
 						}
 						break;
 					}
@@ -196,9 +297,8 @@ namespace ApplesGame
 					game.rocks[i].position, { ROCK_SIZE, ROCK_SIZE }))
 				{
 					game.deathSound.play();
-					game.isGameFinished = true;
-					game.isGameWon = false;
-					game.timeSinceGameFinish = 0.f;
+					FinishGame(game, false);
+					break;
 				}
 			}
 
@@ -207,8 +307,7 @@ namespace ApplesGame
 				game.player.position.y - PLAYER_SIZE / 2.f < 0.f || game.player.position.y + PLAYER_SIZE / 2.f > SCREEN_HEIGHT)
 			{
 				game.deathSound.play();
-				game.isGameFinished = true;
-				game.timeSinceGameFinish = 0.f;
+				FinishGame(game, false);
 			}
 		}
 		else
@@ -236,6 +335,7 @@ namespace ApplesGame
 			DrawRocks(game.rocks[i], window);
 		}
 		window.draw(game.uiText);
+
 		if (game.isGameFinished)
 		{
 			if (game.isGameWon)
@@ -248,6 +348,15 @@ namespace ApplesGame
 			}
 
 			window.draw(game.gameOverText);
+
+			// Leaderboard title
+			window.draw(game.leaderboardText);
+
+			// Leaderboard rows
+			for (const sf::Text& text : game.recordsTableTexts)
+			{
+				window.draw(text);
+			}
 		}
 	}
 

@@ -15,10 +15,13 @@ namespace ApplesGame
 	const int APPLES_50 = 50;
 
 	const float APPLE_SIZE = 20.f;
-	const float PAUSE_LENGTH = 3.f;
+	const float PAUSE_LENGTH = 5.f;
 
 	const int NUM_ROCKS = 10;
 	const float ROCK_SIZE = 15.f;
+
+	const int MAX_RECORDS_TABLE_SIZE = 5;
+	const std::string PLAYER_NAME = "Player";
 
 	// Game mode bit masks
 	const int MODE_FINITE_APPLES = 1 << 0;

@@ -6,6 +6,10 @@
 #include "Player.h"
 #include "Apple.h"
 #include "Rock.h"
+#include <unordered_map>
+#include <vector>
+#include <map>
+#include <sstream>
 
 namespace ApplesGame
 {
@@ -32,6 +36,10 @@ namespace ApplesGame
 		float timeSinceGameFinish = 0.f;
 		sf::RectangleShape background;
 
+		// Leaderboard
+		std::unordered_map<std::string, int> recordsTable;
+		std::vector<sf::Text> recordsTableTexts;
+
 		// Texture
 		sf::Texture playerTexture;
 		sf::Texture applesTexture;
@@ -47,12 +55,13 @@ namespace ApplesGame
 		sf::Font font;
 		sf::Text uiText;
 		sf::Text gameOverText;
+		sf::Text leaderboardText;
 		sf::FloatRect boundsGameOverText;
 
 	};
 
 	void RestartGame(Game& game);
-	void StartNewGame(Game& game, float gameMode);
+	void StartNewGame(Game& game, int gameMode);
 
 	void InitGame(Game& game);
 	void UpdateGame(Game& game, float deltaTime);
